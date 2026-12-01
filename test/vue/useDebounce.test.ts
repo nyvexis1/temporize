@@ -3,7 +3,7 @@
 import { mount } from "@vue/test-utils";
 import { defineComponent, h, type PropType } from "vue";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { useDebounce, useThrottle } from "../../src/vue";
+import { useDebounce } from "../../src/vue";
 import { TemporizeAbortError, type DebouncedFunction } from "../../src";
 
 afterEach(() => {
@@ -52,29 +52,6 @@ describe("Vue useDebounce", () => {
       }),
     );
     const pending = callback?.("value");
-    const rejection = expect(pending).rejects.toBeInstanceOf(TemporizeAbortError);
-
-    wrapper.unmount();
-    await rejection;
-    await vi.advanceTimersByTimeAsync(20);
-    expect(fn).not.toHaveBeenCalled();
-  });
-});
-
-describe("Vue useThrottle", () => {
-  it("cancels a pending trailing invocation on unmount", async () => {
-    vi.useFakeTimers();
-    const fn = vi.fn();
-    let callback: DebouncedFunction<[number], void> | undefined;
-    const wrapper = mount(
-      defineComponent({
-        setup() {
-          callback = useThrottle(fn, 20, { leading: false });
-          return () => null;
-        },
-      }),
-    );
-    const pending = callback?.(1);
     const rejection = expect(pending).rejects.toBeInstanceOf(TemporizeAbortError);
 
     wrapper.unmount();

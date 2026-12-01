@@ -1,0 +1,61 @@
+name: Bug report
+description: Something in temporize behaves differently than documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. A minimal reproduction is the
+        fastest way to a fix. You can fork the
+        [StackBlitz playground](https://stackblitz.com/github/nyvexis1/temporize/tree/main/examples/playground?file=src/main.ts)
+        and paste the link below.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: A StackBlitz link or the smallest code snippet that shows the problem.
+      render: ts
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: temporize version
+      placeholder: "0.4.2"
+    validations:
+      required: true
+  - type: dropdown
+    id: runtime
+    attributes:
+      label: Runtime
+      multiple: true
+      options:
+        - Node.js
+        - Browser
+        - Bun
+        - Deno
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: entry
+    attributes:
+      label: Entry point
+      multiple: true
+      options:
+        - "@alsoftworks/temporize"
+        - "@alsoftworks/temporize/react"
+        - "@alsoftworks/temporize/vue"
+  - type: input
+    id: environment
+    attributes:
+      label: Environment details
+      description: Runtime version, framework version, ESM or CommonJS.
+      placeholder: "Node 22.11, ESM, React 19"

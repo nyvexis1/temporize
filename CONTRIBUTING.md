@@ -3,6 +3,36 @@
 Thanks for helping improve temporize. Bug reports, focused feature proposals,
 documentation fixes, and tested pull requests are welcome.
 
+## Quick start
+
+You can be running the tests in about a minute:
+
+```sh
+git clone https://github.com/nyvexis1/temporize.git
+cd temporize
+npm install
+npm test
+```
+
+Each export lives in one file in `src/` with a matching test in `test/`, so
+`src/retry.ts` is tested by `test/retry.test.ts`. Run a single file with
+`npx vitest test/retry.test.ts`.
+
+## Finding something to work on
+
+- Issues labeled
+  [`good first issue`](https://github.com/nyvexis1/temporize/labels/good%20first%20issue)
+  are small and come with pointers to the files involved.
+- [`help wanted`](https://github.com/nyvexis1/temporize/labels/help%20wanted)
+  issues are bigger but well defined.
+- Comment on an issue before you start so nobody else picks it up at the same
+  time. If it's been quiet for two weeks, it's fair game again.
+- Questions and early ideas go in
+  [Discussions](https://github.com/nyvexis1/temporize/discussions).
+
+First pull requests get a reply within a few days. Contributors are credited
+by name in the release notes.
+
 ## Local setup
 
 Use Node 18 or newer, then run:

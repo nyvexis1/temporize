@@ -1,0 +1,36 @@
+name: Feature request
+description: Suggest an option or export for temporize.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        temporize only covers _when_, _how often_ and _for how long_ code runs,
+        and each export stays under 1 kB gzipped. Proposals that fit that scope
+        are the easiest to accept.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what gets in the way today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed API
+      description: How you would like to call it. A short code sample helps most.
+      render: ts
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Workarounds you use now, or how other libraries handle this.
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contributing
+      options:
+        - label: I'd like to open a pull request for this.

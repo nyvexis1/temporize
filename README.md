@@ -212,8 +212,9 @@ won't grow array, object or string helpers. That's on purpose.
 
 ## Contributing
 
-Bug reports and pull requests are welcome. See
-[CONTRIBUTING.md](./CONTRIBUTING.md) for setup and checks, and
+Bug reports and pull requests are welcome. New here? Start with a
+[good first issue](https://github.com/nyvexis1/temporize/labels/good%20first%20issue).
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for setup and checks, and
 [CHANGELOG.md](./CHANGELOG.md) for what changed in each release.
 
 ## License

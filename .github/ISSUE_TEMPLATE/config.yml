@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/nyvexis1/temporize/discussions
+    about: Ask how to use temporize or float an idea before writing a proposal.
+  - name: Security issue
+    url: https://github.com/nyvexis1/temporize/security/advisories/new
+    about: Report a vulnerability privately instead of opening a public issue.

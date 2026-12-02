@@ -96,4 +96,72 @@ describe("poll", () => {
     );
     await expect(wrapped()).resolves.toBe(true);
   });
+
+  it("rejects before the first attempt when the signal is already aborted", async () => {
+    const controller = new AbortController();
+    controller.abort();
+    const fn = vi.fn(async () => true);
+    const wrapped = poll(fn, 10, { signal: controller.signal });
+
+    await expect(wrapped()).rejects.toBeInstanceOf(TemporizeAbortError);
+    expect(fn).not.toHaveBeenCalled();
+  });
+
+  it("times out before the first attempt when the budget is zero", async () => {
+    vi.useFakeTimers();
+    const fn = vi.fn(async () => false);
+    const wrapped = poll(fn, 10, { timeout: 0 });
+
+    await expect(wrapped()).rejects.toMatchObject({
+      name: "TemporizeTimeoutError",
+      attempts: 0,
+    });
+    expect(fn).not.toHaveBeenCalled();
+  });
+
+  it("counts a synchronous throw as a failed attempt and continues", async () => {
+    vi.useFakeTimers();
+    const failure = new Error("sync failure");
+    const fn = vi
+      .fn<() => Promise<string>>()
+      .mockImplementationOnce(() => {
+        throw failure;
+      })
+      .mockResolvedValueOnce("ready");
+    const wrapped = poll(fn, 5, { attempts: 2 });
+    const result = wrapped();
+
+    await vi.advanceTimersByTimeAsync(5);
+    await expect(result).resolves.toBe("ready");
+    expect(fn).toHaveBeenCalledTimes(2);
+  });
+
+  it("records a synchronous throw when attempts are exhausted", async () => {
+    const failure = new Error("sync failure");
+    const fn = vi.fn(() => {
+      throw failure;
+    });
+    const wrapped = poll(fn, 5, { attempts: 1 });
+
+    await expect(wrapped()).rejects.toMatchObject({
+      name: "TemporizeTimeoutError",
+      attempts: 1,
+      cause: failure,
+    });
+  });
+
+  it("aborts while an attempt is in flight", async () => {
+    vi.useFakeTimers();
+    const controller = new AbortController();
+    const fn = vi.fn(() => new Promise<boolean>(() => undefined));
+    const wrapped = poll(fn, 10, { signal: controller.signal });
+    const result = wrapped();
+    const rejection = expect(result).rejects.toBeInstanceOf(TemporizeAbortError);
+    await vi.advanceTimersByTimeAsync(0);
+
+    controller.abort();
+    await rejection;
+    expect(fn).toHaveBeenCalledOnce();
+    expect(vi.getTimerCount()).toBe(0);
+  });
 });

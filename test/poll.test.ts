@@ -145,6 +145,7 @@ describe("poll", () => {
 
     await expect(wrapped()).rejects.toMatchObject({
       name: "TemporizeTimeoutError",
+      message: "Polling attempts exhausted",
       attempts: 1,
       cause: failure,
     });
@@ -153,15 +154,20 @@ describe("poll", () => {
   it("aborts while an attempt is in flight", async () => {
     vi.useFakeTimers();
     const controller = new AbortController();
+    const removeListener = vi.spyOn(controller.signal, "removeEventListener");
     const fn = vi.fn(() => new Promise<boolean>(() => undefined));
-    const wrapped = poll(fn, 10, { signal: controller.signal });
+    const wrapped = poll(fn, 10, {
+      signal: controller.signal,
+      timeout: 1_000,
+    });
     const result = wrapped();
     const rejection = expect(result).rejects.toBeInstanceOf(TemporizeAbortError);
-    await vi.advanceTimersByTimeAsync(0);
+    expect(vi.getTimerCount()).toBe(1);
 
     controller.abort();
     await rejection;
     expect(fn).toHaveBeenCalledOnce();
     expect(vi.getTimerCount()).toBe(0);
+    expect(removeListener).toHaveBeenCalledWith("abort", expect.any(Function));
   });
 });

@@ -42,6 +42,7 @@ npm install
 npm run lint
 npm run typecheck
 npm test
+npm run test:coverage
 npm run build
 npm run size
 npm run check:package

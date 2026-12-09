@@ -182,16 +182,16 @@ cancelled when the component unmounts.
 
 ## How it compares
 
-|                                     | temporize                     | lodash                      | p-\* packages                                     |
-| ----------------------------------- | ----------------------------- | --------------------------- | ------------------------------------------------- |
-| Debounce/throttle an async function | Every caller gets the result  | Stale result or `undefined` | `p-debounce`, `p-throttle`                        |
-| Concurrency limit                   | `concurrencyLimit`            | —                           | `p-limit`                                         |
-| Retry with backoff                  | `retry`                       | —                           | `p-retry`                                         |
-| Timeout                             | `timeout`                     | —                           | `p-timeout`                                       |
-| Poll until ready                    | `poll`                        | —                           | `p-wait-for`                                      |
-| Cancellation                        | `.cancel()` and `AbortSignal` | `.cancel()`                 | Varies by package                                 |
-| `import` and `require`              | Both                          | Both                        | `import` only; latest versions need Node 20 or 22 |
-| Packages to install                 | 1                             | 1, or 1 per function        | 1 per function                                    |
+|                                     | temporize                     | lodash                      | p-\* packages                                                |
+| ----------------------------------- | ----------------------------- | --------------------------- | ------------------------------------------------------------ |
+| Debounce/throttle an async function | Every caller gets the result  | Stale result or `undefined` | [`p-debounce`](./docs/migrating/p-debounce.md), `p-throttle` |
+| Concurrency limit                   | `concurrencyLimit`            | —                           | `p-limit`                                                    |
+| Retry with backoff                  | `retry`                       | —                           | `p-retry`                                                    |
+| Timeout                             | `timeout`                     | —                           | `p-timeout`                                                  |
+| Poll until ready                    | `poll`                        | —                           | `p-wait-for`                                                 |
+| Cancellation                        | `.cancel()` and `AbortSignal` | `.cancel()`                 | Varies by package                                            |
+| `import` and `require`              | Both                          | Both                        | `import` only; latest versions need Node 20 or 22            |
+| Packages to install                 | 1                             | 1, or 1 per function        | 1 per function                                               |
 
 To be fair to the alternatives:
 

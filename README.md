@@ -217,6 +217,9 @@ Bug reports and pull requests are welcome. New here? Start with a
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for setup and checks, and
 [CHANGELOG.md](./CHANGELOG.md) for what changed in each release.
 
+If temporize replaced a few packages in your project, a star on GitHub helps
+other people find it.
+
 ## License
 
 MIT. See [LICENSE](LICENSE). Development and benchmark references are listed in

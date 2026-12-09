@@ -108,6 +108,31 @@ describe("retry", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
+  it("aborts immediately while an attempt is in flight", async () => {
+    vi.useFakeTimers();
+    const controller = new AbortController();
+    let attemptSettled = false;
+    const attempt = new Promise<never>(() => undefined);
+    const markSettled = (): void => {
+      attemptSettled = true;
+    };
+    void attempt.then(markSettled, markSettled);
+    const fn = vi.fn(() => attempt);
+    const wrapped = retry(fn, {
+      attempts: 3,
+      baseDelay: 1_000,
+      jitter: false,
+      signal: controller.signal,
+    });
+    const result = wrapped();
+    await vi.advanceTimersByTimeAsync(0);
+
+    controller.abort();
+    await expect(result).rejects.toBeInstanceOf(TemporizeAbortError);
+    expect(fn).toHaveBeenCalledOnce();
+    expect(attemptSettled).toBe(false);
+  });
+
   it("uses exponentially growing delays capped by maxDelay", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(0);
@@ -145,6 +170,25 @@ describe("retry", () => {
     const fn = vi.fn(async () => "ok");
     await expect(retry(fn, { attempts: Number.NaN })()).resolves.toBe("ok");
     expect(fn).toHaveBeenCalledOnce();
+  });
+
+  it("retries when the wrapped function throws synchronously", async () => {
+    vi.useFakeTimers();
+    const fn = vi
+      .fn<() => Promise<number>>()
+      .mockImplementationOnce(() => {
+        throw new Error("synchronous");
+      })
+      .mockResolvedValueOnce(7);
+    const wrapped = retry(fn, { attempts: 2, baseDelay: 10, jitter: false });
+    const result = wrapped();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fn).toHaveBeenCalledOnce();
+    expect(vi.getTimerCount()).toBe(1);
+
+    await vi.advanceTimersByTimeAsync(10);
+    await expect(result).resolves.toBe(7);
+    expect(fn).toHaveBeenCalledTimes(2);
   });
 
   it("waits instead of retrying instantly when the delay exceeds the timer limit", async () => {

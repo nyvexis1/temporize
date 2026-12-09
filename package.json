@@ -89,7 +89,18 @@
     "react",
     "react-hooks",
     "vue",
-    "vue-composables"
+    "vue-composables",
+    "async",
+    "promise-debounce",
+    "promise-throttle",
+    "rate-limit",
+    "backoff",
+    "exponential-backoff",
+    "cancellation",
+    "abort",
+    "polling",
+    "scheduler",
+    "semaphore"
   ],
   "license": "MIT",
   "repository": {

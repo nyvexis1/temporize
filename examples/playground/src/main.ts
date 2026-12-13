@@ -2,7 +2,9 @@ import {
   concurrencyLimit,
   debounce,
   debounceAsync,
+  poll,
   retry,
+  TemporizeTimeoutError,
 } from "@alsoftworks/temporize";
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -125,5 +127,50 @@ async function searchFruit(query: string, signal?: AbortSignal): Promise<string[
     );
     $("upload-bars").replaceChildren(...bars);
     await Promise.all(bars.map(upload));
+  });
+}
+
+// 5. poll: check a fake job until it finishes, or show the timeout error.
+{
+  const log = $("poll-log");
+  const button = $("poll-run") as HTMLButtonElement;
+  const slow = $("poll-slow") as HTMLInputElement;
+
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    log.replaceChildren();
+    const staysSlow = slow.checked;
+    let attempt = 0;
+    const getJobStatus = async () => {
+      attempt++;
+      await sleep(120);
+      const status = !staysSlow && attempt >= 3 ? "done" : "running";
+      log.append(item("li", `attempt ${attempt}: ${status}`));
+      return { status, attempt };
+    };
+
+    const waitForJob = poll(getJobStatus, 500, {
+      until: (job) => job.status === "done",
+      timeout: 2_500,
+    });
+
+    try {
+      const job = await waitForJob();
+      log.append(item("li", `job completed after ${job.attempt} attempts`, "done"));
+    } catch (error) {
+      if (error instanceof TemporizeTimeoutError) {
+        log.append(
+          item(
+            "li",
+            `${error.name}: ${error.message} after ${error.attempts} attempts`,
+            "failed",
+          ),
+        );
+      } else {
+        log.append(item("li", `job failed: ${(error as Error).message}`, "failed"));
+      }
+    } finally {
+      button.disabled = false;
+    }
   });
 }

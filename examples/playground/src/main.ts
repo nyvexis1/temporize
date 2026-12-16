@@ -2,6 +2,7 @@ import {
   concurrencyLimit,
   debounce,
   debounceAsync,
+  poll,
   retry,
 } from "@alsoftworks/temporize";
 
@@ -111,7 +112,37 @@ async function searchFruit(query: string, signal?: AbortSignal): Promise<string[
   });
 }
 
-// 4. concurrencyLimit: extra calls wait in line, first come first served.
+// 4. poll: call again every 500 ms until the result says done, or give up when the budget runs out.
+{
+  const log = $("poll-log");
+  const slow = $("poll-slow") as HTMLInputElement;
+  let attempt = 0;
+  const waitForJob = poll(
+    async () => {
+      attempt++;
+      await sleep(150);
+      const status = !slow.checked && attempt >= 4 ? "done" : "running";
+      log.append(item("li", `attempt ${attempt}: ${status}`));
+      return status;
+    },
+    500,
+    { until: (status) => status === "done", timeout: 3000 },
+  );
+
+  $("poll-run").addEventListener("click", async () => {
+    log.replaceChildren();
+    attempt = 0;
+    try {
+      await waitForJob();
+      log.append(item("li", `job done after ${attempt} attempts`, "done"));
+    } catch (error) {
+      const { name, message } = error as Error;
+      log.append(item("li", `${name}: ${message}`, "failed"));
+    }
+  });
+}
+
+// 5. concurrencyLimit: extra calls wait in line, first come first served.
 {
   const upload = concurrencyLimit(async (bar: HTMLElement) => {
     bar.className = "bar running";

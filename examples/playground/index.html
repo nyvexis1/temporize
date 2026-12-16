@@ -52,6 +52,18 @@
       </section>
 
       <section>
+        <h2>poll: wait until the job is done</h2>
+        <p>
+          The fake job status endpoint is checked every 500 ms until it reports
+          <code>done</code>. Tick "make it slow" and the job never finishes, so poll gives
+          up after a 3 s budget with a <code>TemporizeTimeoutError</code>.
+        </p>
+        <label><input type="checkbox" id="poll-slow" /> make it slow</label>
+        <button id="poll-run" type="button">Start job</button>
+        <ol class="log" id="poll-log"></ol>
+      </section>
+
+      <section>
         <h2>concurrencyLimit: at most 3 at a time</h2>
         <p>
           Ten uploads start together, but only three run at once. The rest wait their

@@ -142,11 +142,11 @@ async function searchFruit(query: string, signal?: AbortSignal): Promise<string[
     const staysSlow = slow.checked;
     let attempt = 0;
     const getJobStatus = async () => {
-      attempt++;
+      const current = ++attempt;
+      const status = !staysSlow && current >= 3 ? "done" : "running";
+      log.append(item("li", `attempt ${current}: ${status}`));
       await sleep(120);
-      const status = !staysSlow && attempt >= 3 ? "done" : "running";
-      log.append(item("li", `attempt ${attempt}: ${status}`));
-      return { status, attempt };
+      return { status, attempt: current };
     };
 
     const waitForJob = poll(getJobStatus, 500, {
